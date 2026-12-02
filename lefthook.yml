@@ -1,0 +1,19 @@
+# 统一的提交身份门禁：父仓与所有 submodule 都必须用
+#   NoelOrin <noelorin@outlook.com>
+# 由 `lefthook install` 装进各仓 .git/hooks；每次提交时校验 author 与 committer。
+# 用 commit-msg 而不是 pre-commit：后者在没有 staged 文件时会跳过，前者总会执行。
+commit-msg:
+  commands:
+    identity:
+      run: |
+        expected='NoelOrin <noelorin@outlook.com>'
+        author="$(git var GIT_AUTHOR_IDENT | sed -E 's/ [0-9]+ [+-][0-9]{4}$//')"
+        committer="$(git var GIT_COMMITTER_IDENT | sed -E 's/ [0-9]+ [+-][0-9]{4}$//')"
+        if [ "$author" != "$expected" ] || [ "$committer" != "$expected" ]; then
+          echo "git identity mismatch (this commit was blocked):" >&2
+          echo "  expected:  $expected" >&2
+          echo "  author:    $author" >&2
+          echo "  committer: $committer" >&2
+          echo "fix: git config --local user.name NoelOrin && git config --local user.email noelorin@outlook.com" >&2
+          exit 1
+        fi
